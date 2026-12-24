@@ -1,6 +1,10 @@
-# Gold trade checklist
+# Gold Vault
 
-A one-page checklist, risk calculator and trade journal for phones. It places no trades.
-Ticks, settings and the journal are saved only in the browser on your own device.
+A phone page that scans gold, explains any setup, checks your rules and keeps a journal. It never places trades.
 
-Built-in rules are in the `RULES` list near the top of the script in `index.html`.
+- `brain.js`: the trading rules, risk checks and XP. The five steps are an assumed version of the strategy.
+- `research.js`: the optional Claude researcher and fact checker. Uses the visitor's own key, kept on their phone.
+- `app.js`, `app.css`, `index.html`: the page. Built-in checklist rules are the `RULES` list in `app.js`.
+- `claude-sdk.js`: a bundled copy of the `@anthropic-ai/sdk` package.
+
+When a file changes, raise the `?v=` numbers in `index.html` (and in `research.js` for the SDK).

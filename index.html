@@ -2,291 +2,135 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gold trade checklist</title>
-<meta name="claude:search" content="A phone tool for checking a gold (XAUUSD) scalp before placing it by hand. Tick each rule and a large banner says TRADE or NO TRADE. A risk calculator shows possible loss and profit, and a trade journal is kept on the device. Rules can be added or changed. Also known as a pre-trade checklist, position risk calculator or trading journal.">
-<link rel="apple-touch-icon" href="icon.png">
-<link rel="icon" href="icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Gold check">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://data-api.binance.vision https://api.exchange.coinbase.com https://api.kraken.com https://api.anthropic.com; frame-src https://*.tradingview.com https://*.tradingview-widget.com; base-uri 'none'; form-action 'none'">
+<title>Gold Vault</title>
+<meta name="description" content="A gold trading checklist game: scan the market, check the rules, keep a journal. It never places trades.">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
-<style>
-:root{color-scheme:light;--focus:#0057d9;--bg:#fff;--ink:#111;
---soft:#5a5a5a;--line:#d4d4d4;--panel:#f1f1f1;
---no:#d00027;--yes:#00753a;--loss:#c00024;--gain:#00753a}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e0e0e;--ink:#f4f4f4;--soft:#ababab;--line:#383838;--panel:#1c1c1c;--loss:#ff7388;--gain:#55cf8d;--focus:#8ab8ff}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0e0e0e;--ink:#f4f4f4;--soft:#ababab;--line:#383838;--panel:#1c1c1c;--loss:#ff7388;--gain:#55cf8d;--focus:#8ab8ff}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-html{scroll-padding-top:150px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
-#verdict,main{padding-left:max(16px,calc(50vw - 300px));padding-right:max(16px,calc(50vw - 300px))}
-#verdict{position:sticky;top:0;z-index:2;background:var(--no);color:#fff;padding-top:14px;padding-bottom:14px}
-#verdict.go{background:var(--yes)}
-#word{display:block;font-size:clamp(44px,14vw,84px);font-weight:800;font-stretch:112%;line-height:1;white-space:nowrap}
-#why{margin:6px 0 0}
-section{padding:26px 0;border-bottom:4px solid var(--ink)}
-section:last-of-type{border:0}
-h1,h2{font-size:24px;line-height:1.1;font-weight:800;font-stretch:112%;margin:0 0 12px}
-p{margin:8px 0}
-.hint{color:var(--soft);font-size:14px}
-.rule{display:flex;align-items:center;gap:14px;min-height:60px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
-.rule small{display:block;color:var(--soft);font-size:14px}
-.rule b{font-weight:600}
-input,select,textarea,button{font:inherit;color:inherit;border-radius:4px}
-input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:34px;height:34px;margin:0;border:2px solid var(--ink);display:grid;place-items:center;cursor:pointer}
-input[type=checkbox]:checked{background:var(--yes);border-color:var(--yes)}
-input[type=checkbox]:checked::after{content:"";width:9px;height:17px;border:solid #fff;border-width:0 4px 4px 0;transform:translateY(-2px) rotate(45deg)}
-input[type=checkbox]:disabled{border-style:dashed;cursor:default}
-input[type=checkbox]:checked:disabled{border-style:solid}
-input:not([type=checkbox]),select,textarea{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--soft);background:var(--bg)}
-textarea{min-height:84px;resize:vertical}
-label.f{display:block;font-size:14px;color:var(--soft)}
-label.f>*{display:block;margin-top:4px;color:var(--ink);font-size:16px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;background:var(--panel);padding:14px;margin:16px 0 8px}
-.out span,.stats span{display:block;color:var(--soft);font-size:14px}
-.out b{font-size:clamp(20px,6.4vw,30px);line-height:1.2;font-weight:800;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-.loss{color:var(--loss)}.gain{color:var(--gain)}
-button{min-height:48px;padding:10px 16px;border:2px solid var(--ink);background:none;font-weight:600;cursor:pointer}
-button.main{width:100%;background:var(--ink);color:var(--bg)}
-button:disabled{opacity:.45;cursor:default}
-.pair{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
-details>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:600;list-style:none}
-details>summary::-webkit-details-marker{display:none}
-details.more>summary::after{content:"+";margin-left:auto;font-size:26px;font-weight:400}
-details.more[open]>summary::after{content:"–"}
-.edit{display:flex;gap:8px;margin-bottom:8px}.edit input{flex:1}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
-.stats b{font-size:20px;overflow-wrap:anywhere}
-.trade{border-top:1px solid var(--line)}
-.trade>summary{padding:10px 0;gap:12px;justify-content:space-between}
-.trade small{display:block;color:var(--soft);font-weight:400;font-size:14px}
-.trade summary>:last-child{text-align:right;flex:none}
-.trade .body{padding-bottom:18px;display:grid;gap:12px}
-.trade .body p{margin:0}
-#toast{position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom,0px));max-width:568px;margin:auto;z-index:3;background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:4px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
-#toast button{border-color:var(--bg)}
-#warn{background:var(--panel);padding:12px;margin:16px 0 0}
-:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-</style>
+<meta name="theme-color" content="#0f2f36">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Gold Vault">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="app.css?v=2">
 </head>
 <body>
-<header id="verdict" role="status" aria-live="polite"><strong id="word">NO TRADE</strong><p id="why">Loading. If this stays, your browser is blocking the page.</p></header>
-<main>
-  <p id="warn" hidden>This browser is not letting the page save. Copy a backup before you close it.</p>
+<header id="hud">
+  <div class="lvl"><b id="level">1</b></div>
+  <div class="xp"><span id="xpText"></span><i><em id="xpBar"></em></i></div>
+  <div class="streak"><b id="streak">0</b><span>streak</span></div>
+</header>
+<div id="verdict" role="status" aria-live="polite"><strong id="word">NO TRADE</strong><p id="why">Loading. If this stays, your browser is blocking the page.</p></div>
+<p id="warn" hidden>This browser is not saving. Copy a backup before you close.</p>
 
-  <section>
-    <h1>Gold scalp checklist</h1>
-    <div id="rules"></div>
-    <div class="pair"><button id="fresh">New setup</button></div>
-    <p class="hint">Ticks and prices clear after one hour, so an old setup can't show TRADE.</p>
-    <details class="more" id="ruleBox"><summary>Add or change rules</summary>
-      <div id="ruleEdit"></div>
-      <form id="addForm" class="edit"><input id="newRule" maxlength="120" placeholder="Your new rule" aria-label="New rule"><button>Add</button></form>
-    </details>
+<main>
+<div class="tab" id="tab-vault">
+  <svg id="vault" viewBox="0 0 360 210" role="img" aria-label="Vault with one light for each rule"></svg>
+
+  <section id="market">
+    <h2>Market scan</h2>
+    <p id="idea" class="idea" aria-live="polite">Tap Scan to look at gold.</p>
+    <div id="levels" hidden>
+      <div class="three"><div><span>Entry</span><b id="iEntry"></b></div><div><span>Stop</span><b id="iStop"></b></div><div><span>Target</span><b id="iTarget"></b></div></div>
+      <h3>Why this trade</h3><ul id="whyList"></ul>
+      <label class="f" for="mt5">Gold price in your MT5 right now<input id="mt5" inputmode="decimal" autocomplete="off"></label>
+      <p class="hint">The scan uses a digital gold price that can be a few dollars off your broker. This lines the numbers up.</p>
+      <button id="use" class="gold" disabled>Load this idea</button>
+    </div>
+    <button id="scan">Scan now</button>
+    <p id="feed" class="hint"></p>
   </section>
 
   <section>
-    <h2>Risk calculator</h2>
+    <h2>Your team</h2>
+    <div id="team"></div>
+    <button id="ask">Ask the researcher</button>
+    <p id="askNote" class="hint"></p>
+    <label class="rule small"><input type="checkbox" id="selfNews"><span><b>I checked the news myself</b><small>Lasts one hour. <a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener noreferrer">Open the news calendar</a></small></span></label>
+  </section>
+
+  <section>
+    <h2>Unlock the vault</h2>
+    <div id="rules"></div>
+  </section>
+
+  <section>
+    <h2>Risk</h2>
     <div class="grid">
       <label class="f">Entry price<input id="entry" inputmode="decimal" autocomplete="off"></label>
       <label class="f">Stop loss<input id="stop" inputmode="decimal" autocomplete="off"></label>
       <label class="f">Target<input id="target" inputmode="decimal" autocomplete="off"></label>
       <label class="f">Lot size<input id="lot" inputmode="decimal" autocomplete="off"></label>
     </div>
-    <div class="out">
-      <div><span>Possible loss</span><b id="loss" class="loss">–</b></div>
-      <div><span>Possible profit</span><b id="gain" class="gain">–</b></div>
-    </div>
+    <div class="out"><div><span>Possible loss</span><b id="loss" class="loss">–</b></div><div><span>Possible profit</span><b id="gain" class="gain">–</b></div></div>
     <p id="calcNote"></p>
-    <button id="save" class="main" disabled>Save to journal</button>
-    <details class="more" id="setBox"><summary>Account settings</summary>
-      <div class="grid">
-        <label class="f">Account currency<input id="cur" maxlength="3" autocomplete="off" autocapitalize="characters"></label>
-        <label class="f" id="rateBox"><span id="rateLabel"></span><input id="rate" inputmode="decimal" autocomplete="off"></label>
-        <label class="f">Ounces in 1 lot<input id="size" inputmode="decimal" autocomplete="off"></label>
-        <label class="f">Least reward per 1 risk<input id="minR" inputmode="decimal" autocomplete="off"></label>
-      </div>
-      <p class="hint">Most brokers use 100 ounces per lot for XAUUSD. Check the contract size in your MT5 app.</p>
-    </details>
+    <button id="save" class="gold" disabled>Save to journal</button>
+    <button id="fresh">New setup</button>
+    <p class="hint">Ticks and prices clear after one hour.</p>
   </section>
+</div>
 
+<div class="tab" id="tab-chart" hidden>
+  <section>
+    <h2>TradingView gold chart</h2>
+    <div class="pair" id="frames"><button data-i="1">1 min</button><button data-i="5">5 min</button><button data-i="60">1 hour</button></div>
+    <div id="tv"></div>
+    <p class="hint">Not showing? <a href="https://www.tradingview.com/chart/?symbol=OANDA%3AXAUUSD" target="_blank" rel="noopener noreferrer">Open it on TradingView</a>. TradingView doesn't let other apps read its chart, so the scan uses its own price feed.</p>
+  </section>
+</div>
+
+<div class="tab" id="tab-journal" hidden>
   <section>
     <h2>Journal</h2>
-    <div class="stats"><div><span>Closed trades</span><b id="sCount"></b></div><div><span>Won</span><b id="sWon"></b></div><div><span>Result</span><b id="sNet"></b></div></div>
+    <div class="three stats"><div><span>Closed trades</span><b id="sCount"></b></div><div><span>Won</span><b id="sWon"></b></div><div><span>Result</span><b id="sNet"></b></div></div>
     <div id="list"></div>
-    <details class="more" id="backBox"><summary>Backup</summary>
-      <p class="hint">The journal lives only in this browser on this phone. Copy a backup into your notes now and then.</p>
-      <div class="pair"><button id="copy">Copy backup</button></div>
-      <p id="copied" role="status"></p>
-      <label class="f">Backup text<textarea id="backup" spellcheck="false" placeholder="Paste a backup here to restore it"></textarea></label>
-      <div class="pair"><button id="restore">Restore</button></div>
-    </details>
   </section>
+  <section>
+    <h2>Backup</h2>
+    <p class="hint">Your journal is only on this phone. Copy a backup into your notes every week.</p>
+    <button id="copy">Copy backup</button>
+    <p id="copied" role="status"></p>
+    <label class="f">Backup text<textarea id="backup" spellcheck="false" placeholder="Paste a backup here to restore it"></textarea></label>
+    <button id="restore">Restore</button>
+  </section>
+</div>
+
+<div class="tab" id="tab-setup" hidden>
+  <section>
+    <h2>Account</h2>
+    <div class="grid">
+      <label class="f">Currency<input id="cur" maxlength="3" autocomplete="off" autocapitalize="characters"></label>
+      <label class="f" id="rateBox"><span id="rateLabel"></span><input id="rate" inputmode="decimal" autocomplete="off"></label>
+      <label class="f">Most to lose on one trade<input id="maxLoss" inputmode="decimal" autocomplete="off"></label>
+      <label class="f">Most to lose in one day<input id="maxDay" inputmode="decimal" autocomplete="off"></label>
+      <label class="f">Ounces in 1 lot<input id="size" inputmode="decimal" autocomplete="off"></label>
+      <label class="f">Least reward per 1 risk<input id="minR" inputmode="decimal" autocomplete="off"></label>
+    </div>
+  </section>
+  <section>
+    <h2>Your rules</h2>
+    <div id="ruleEdit"></div>
+    <form id="addForm" class="edit"><input id="newRule" maxlength="120" placeholder="Your new rule" aria-label="New rule"><button>Add</button></form>
+  </section>
+  <section>
+    <h2>Researcher key</h2>
+    <p>The researcher uses Claude, which needs a paid key from <a href="https://platform.claude.com" target="_blank" rel="noopener noreferrer">platform.claude.com</a>. You pay Claude each time you tap Ask. Set a low spending limit there.</p>
+    <label class="f">Claude key<input id="key" type="password" autocomplete="off" spellcheck="false"></label>
+    <div class="pair"><button id="keySave">Save key</button><button id="keyDrop">Remove key</button></div>
+    <p id="keyNote" class="hint"></p>
+  </section>
+  <section>
+    <h2>How XP works</h2>
+    <p>You earn XP for following your rules, walking away from bad setups and writing notes. You never earn XP for winning or for trading more. Only three entries a day count.</p>
+  </section>
+</div>
 </main>
+
+<nav id="nav"><button data-t="vault">Vault</button><button data-t="chart">Chart</button><button data-t="journal">Journal</button><button data-t="setup">Setup</button></nav>
 <div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
-
-<script>
-{
-/* To add a built-in rule, add a line here. auto:"reward" is ticked by the calculator. */
-const RULES=[
- {id:"trend",text:"Higher-timeframe trend",hint:"The trade goes with the bigger trend"},
- {id:"sweep",text:"Liquidity sweep",hint:"Price took out a clear high or low"},
- {id:"confirm",text:"Confirmation",hint:"A candle closed in the trade direction"},
- {id:"stop",text:"Clear stop",hint:"The stop sits where the idea is wrong"},
- {id:"reward",text:"Reward",auto:"reward"}];
-const KEY="gold-checklist-v1",HOUR=36e5,PRICES=["entry","stop","target","lot"],SETS=["cur","rate","size","minR"];
-const $=id=>document.getElementById(id);
-const base=()=>({rules:RULES.map(r=>({...r})),ticks:{},touched:0,draft:{entry:"",stop:"",target:"",lot:"0.01"},set:{cur:"USD",rate:"",size:"100",minR:"1.5"},log:[]});
-let S=base(),canSave=true,undo=null,timer=0;
-
-function fail(e){$("why").textContent="The page could not start. Send this to Claude: "+(e&&e.message||e)}
-function h(tag,props,...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
-function put(e,...kids){e.textContent="";e.append(...kids)}
-/* Accepts 2650.5, 2650,5 and 2,650.50 */
-function num(t){
-  let s=String(t==null?"":t).replace(/[\s']/g,"");
-  if(s.includes(",")&&s.includes("."))s=s.lastIndexOf(",")>s.lastIndexOf(".")?s.replace(/\./g,"").replace(",","."):s.replace(/,/g,"");
-  else if(/^[1-9]\d{0,2}(,\d{3})+$/.test(s))s=s.replace(/,/g,"");
-  else s=s.replace(",",".");
-  return /^(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN}
-function money(n,cur){try{return new Intl.NumberFormat("en",{style:"currency",currency:cur,currencyDisplay:"code"}).format(n)}catch(e){return n.toFixed(2)+" "+cur}}
-const plain=n=>String(+n.toFixed(2));
-
-function tidy(d){ /* saved or pasted data: keep only what has the right shape */
-  const b=base(),str=(v,n=500)=>String(v==null?"":v).slice(0,n),o=v=>v&&typeof v=="object"?v:{};
-  d=o(d);
-  if(Array.isArray(d.rules)&&d.rules.length)b.rules=d.rules.filter(r=>r&&r.id&&r.text).map(r=>({id:str(r.id,60),text:str(r.text,120),hint:str(r.hint,120),...(r.auto==="reward"?{auto:"reward"}:{})}));
-  if(!b.rules.length)b.rules=base().rules;
-  for(const r of b.rules)if(o(d.ticks)[r.id]===true)b.ticks[r.id]=true;
-  b.touched=+d.touched||0;
-  for(const k of PRICES)if(k in o(d.draft))b.draft[k]=str(d.draft[k],20);
-  for(const k of SETS)if(k in o(d.set))b.set[k]=str(d.set[k],20);
-  if(Array.isArray(d.log))b.log=d.log.filter(t=>t&&t.id&&Number.isFinite(t.t)).map(t=>({id:str(t.id,60),t:t.t,side:t.side==="Sell"?"Sell":"Buy",entry:+t.entry||0,stop:+t.stop||0,target:+t.target||0,lot:+t.lot||0,loss:+t.loss||0,gain:+t.gain||0,r:+t.r||0,cur:str(t.cur,3),missed:Array.isArray(t.missed)?t.missed.map(x=>str(x,120)):[],outcome:t.outcome in OUT?t.outcome:"open",amount:str(t.amount,20),note:str(t.note,5000)}));
-  return b}
-const OUT={open:"Open",win:"Win",loss:"Loss",even:"Break-even",skip:"Not taken"};
-
-function store(){try{localStorage.setItem(KEY,JSON.stringify(S));canSave=true}catch(e){canSave=false}$("warn").hidden=canSave}
-function load(){try{const t=localStorage.getItem(KEY);return t?tidy(JSON.parse(t)):null}catch(e){return null}}
-function expire(){
-  if(S.touched&&Date.now()-S.touched>HOUR){clearSetup();store();return true}return false}
-function clearSetup(){S.ticks={};S.touched=0;for(const k of["entry","stop","target"])S.draft[k]=""}
-
-function calc(){
-  const [e,s,t,l]=PRICES.map(k=>num(S.draft[k])),size=num(S.set.size),minR=num(S.set.minR),cur=S.set.cur.toUpperCase(),usd=cur==="USD",rate=usd?1:num(S.set.rate);
-  const no=note=>({ok:false,note,pass:false});
-  if(!(e>0&&s>0&&t>0))return no("Fill in entry, stop and target.");
-  if(e===s)return no("The stop can't equal the entry.");
-  const buy=s<e;
-  if(buy?t<=e:t>=e)return no(buy?"The stop is below entry, so this is a buy. The target must be above entry.":"The stop is above entry, so this is a sell. The target must be below entry.");
-  const risk=Math.abs(e-s),rew=Math.abs(t-e),r=rew/risk,pass=minR>0&&r>=minR-1e-9;
-  const c={side:buy?"Buy":"Sell",e,s,t,l,r,pass,cur};
-  const lead=`${c.side}. Risk ${plain(risk)}, reward ${plain(rew)}: ${r.toFixed(2)}x. `;
-  if(!(l>0))return{...c,ok:false,note:lead+"Enter a lot size."};
-  if(!(size>0))return{...c,ok:false,note:lead+"Enter the ounces per lot in account settings."};
-  if(!/^[A-Z]{3}$/.test(cur))return{...c,ok:false,note:lead+"Enter a 3-letter currency in account settings."};
-  if(!(rate>0))return{...c,ok:false,needRate:true,note:lead+`Enter how many ${cur} one USD buys in account settings.`};
-  return{...c,ok:true,loss:risk*l*size*rate,gain:rew*l*size*rate,note:lead+"Spread, commission and slippage are not included."}}
-const done=(r,c)=>r.auto?c.pass:S.ticks[r.id]===true;
-
-function show(){ /* everything that depends on ticks and prices */
-  const c=calc(),left=S.rules.filter(r=>!done(r,c)),go=S.rules.length>0&&!left.length;
-  $("word").textContent=go?"TRADE":"NO TRADE";$("verdict").className=go?"go":"";
-  $("why").textContent=go?`All ${S.rules.length} rules pass.`:`${S.rules.length-left.length} of ${S.rules.length} done. Next: ${left[0].text}`;
-  for(const r of S.rules){const box=$("tick-"+r.id);if(!box)continue;box.checked=done(r,c);
-    if(r.auto)$("hint-"+r.id).textContent=`At least ${S.set.minR||"?"}x the risk. `+(c.r?`Now ${c.r.toFixed(2)}x`:"Fills in from the calculator")}
-  $("loss").textContent=c.ok?money(c.loss,c.cur):"–";$("gain").textContent=c.ok?money(c.gain,c.cur):"–";
-  $("calcNote").textContent=c.note;
-  $("save").disabled=!c.ok;$("save").textContent=go||!c.ok?"Save to journal":"Save as not taken";
-  const cur=S.set.cur.toUpperCase();$("rateBox").hidden=cur==="USD";$("rateLabel").textContent=`1 USD in ${cur||"your currency"}`;
-  return{c,go,left}}
-
-function drawRules(){
-  put($("rules"),...S.rules.map(r=>{
-    const box=h("input",{type:"checkbox",id:"tick-"+r.id,disabled:!!r.auto});
-    box.onchange=()=>{S.ticks[r.id]=box.checked;touch()};
-    return h("label",{className:"rule"},box,h("span",{},h("b",{textContent:r.text}),h("small",{id:"hint-"+r.id,textContent:r.hint||""})))}));
-  put($("ruleEdit"),...S.rules.map(r=>{
-    const inp=h("input",{value:r.text,maxLength:120,ariaLabel:"Rule"});
-    inp.onchange=()=>{const v=inp.value.trim();if(!v){inp.value=r.text;return}r.text=v;store();drawRules();show()};
-    const del=h("button",{type:"button",textContent:"Remove",ariaLabel:"Remove "+r.text,disabled:S.rules.length<2});
-    del.onclick=()=>{const at=S.rules.indexOf(r);S.rules.splice(at,1);store();drawRules();show();
-      toast("Rule removed",()=>{S.rules.splice(at,0,r);store();drawRules();show()})};
-    return h("div",{className:"edit"},inp,del)}))}
-function touch(){S.touched=Date.now();store();show()}
-function fill(){for(const k of PRICES)$(k).value=S.draft[k];for(const k of SETS)$(k).value=S.set[k]}
-
-const sign=t=>t.outcome==="win"?1:t.outcome==="loss"?-1:0;
-const result=t=>{const n=num(t.amount);return sign(t)*(n>=0?n:0)};
-function head(t){
-  const v=result(t),closed=sign(t)!==0;
-  return[h("span",{},`${t.side} ${t.lot} at ${plain(t.entry)}`,h("small",{textContent:new Date(t.t).toLocaleString([],{dateStyle:"medium",timeStyle:"short"})})),
-    h("span",{className:v>0?"gain":v<0?"loss":""},closed?(v>0?"+":"")+money(v,t.cur):OUT[t.outcome],h("small",{textContent:closed?OUT[t.outcome]:t.r.toFixed(2)+"x reward"}))]}
-function stats(){
-  const c=S.log.filter(t=>["win","loss","even"].includes(t.outcome)),sums={};
-  for(const t of c)sums[t.cur]=(sums[t.cur]||0)+result(t);
-  $("sCount").textContent=c.length;$("sWon").textContent=c.length?Math.round(100*c.filter(t=>t.outcome==="win").length/c.length)+"%":"–";
-  $("sNet").textContent=Object.entries(sums).map(([k,v])=>money(v,k)).join(", ")||"–"}
-function drawLog(openId){
-  stats();
-  if(!S.log.length){put($("list"),h("p",{className:"hint",textContent:"No trades yet. Fill in the calculator, then save."}));return}
-  put($("list"),...[...S.log].sort((a,b)=>b.t-a.t).map(t=>{
-    const sum=h("summary",{},...head(t)),id="t"+t.id;
-    const out=h("select",{id:id+"-out"},...Object.entries(OUT).map(([v,x])=>h("option",{value:v,textContent:x})));out.value=t.outcome;
-    const amt=h("input",{id:id+"-amt",inputMode:"decimal",autocomplete:"off",value:t.amount}),amtBox=h("label",{className:"f"},`Amount won or lost, ${t.cur}`,amt);
-    const note=h("textarea",{id:id+"-note",value:t.note,placeholder:"What went well, what to change"});
-    const upd=()=>{amtBox.hidden=!sign(t);put(sum,...head(t));stats();store()};
-    amtBox.hidden=!sign(t);
-    out.onchange=()=>{t.outcome=out.value;if(sign(t))t.amount=amt.value=(t.outcome==="win"?t.gain:t.loss).toFixed(2);upd()};
-    amt.oninput=()=>{t.amount=amt.value;upd()};
-    note.oninput=()=>{t.note=note.value;store()};
-    const del=h("button",{type:"button",textContent:"Delete trade"});
-    del.onclick=()=>{S.log=S.log.filter(x=>x!==t);store();drawLog();toast("Trade deleted",()=>{S.log.push(t);store();drawLog()})};
-    return h("details",{className:"trade",open:t.id===openId},sum,h("div",{className:"body"},
-      h("p",{textContent:`Stop ${plain(t.stop)}, target ${plain(t.target)}. Planned loss ${money(t.loss,t.cur)}, profit ${money(t.gain,t.cur)}.`}),
-      h("p",{textContent:t.missed.length?"Rules not met: "+t.missed.join(", "):"All rules met."}),
-      h("label",{className:"f"},"Outcome",out),amtBox,h("label",{className:"f"},"Notes",note),h("div",{},del)))}))}
-
-function toast(text,back){
-  clearTimeout(timer);undo=back||null;$("toast").firstChild.textContent=text;$("toast").lastChild.hidden=!back;$("toast").hidden=false;
-  timer=setTimeout(()=>$("toast").hidden=true,back?7000:3000)}
-function drawAll(){fill();drawRules();drawLog();show()}
-
-function start(d){
-  S=load()||(d&&d.S?tidy(d.S):base());expire();store();drawAll();
-  try{navigator.storage.persist().catch(()=>{})}catch(e){}
-  $("toast").lastChild.onclick=()=>{$("toast").hidden=true;if(undo)undo();undo=null};
-  for(const k of PRICES)$(k).oninput=()=>{S.draft[k]=$(k).value;touch()};
-  for(const k of SETS)$(k).oninput=()=>{S.set[k]=$(k).value.trim();store();show()};
-  $("fresh").onclick=()=>{const old=JSON.stringify([S.ticks,S.draft,S.touched]);clearSetup();store();fill();show();
-    toast("Ready for a new setup",()=>{[S.ticks,S.draft,S.touched]=JSON.parse(old);store();fill();show()})};
-  $("addForm").onsubmit=e=>{e.preventDefault();const text=$("newRule").value.trim();if(!text)return;
-    S.rules.push({id:"r"+Date.now().toString(36),text,hint:""});$("newRule").value="";store();drawRules();show()};
-  $("save").onclick=()=>{
-    if(expire()){drawAll();toast("That setup was over an hour old and was cleared");return}
-    const{c,go,left}=show();if(!c.ok)return;
-    const t={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),side:c.side,entry:c.e,stop:c.s,target:c.t,lot:c.l,loss:c.loss,gain:c.gain,r:c.r,cur:c.cur,missed:left.map(r=>r.text),outcome:go?"open":"skip",amount:"",note:""};
-    S.log.push(t);clearSetup();store();fill();show();drawLog(t.id);toast(canSave?"Saved to journal":"Added, but this browser can't keep it")};
-  $("copy").onclick=async()=>{const text=JSON.stringify(S);$("backup").value=text;
-    try{await navigator.clipboard.writeText(text);$("copied").textContent="Copied. Paste it into your notes."}
-    catch(e){$("backup").select();$("copied").textContent="Copy the selected text below."}};
-  $("restore").onclick=()=>{
-    let raw;try{raw=JSON.parse($("backup").value)}catch(e){raw=null}
-    if(!raw||!Array.isArray(raw.log)||!Array.isArray(raw.rules)){$("copied").textContent="That is not a backup from this page. Nothing changed.";return}
-    const b=tidy(raw),have=new Set(S.log.map(t=>t.id)),extra=b.log.filter(t=>!have.has(t.id)),old=JSON.stringify(S);
-    S.log.push(...extra);S.rules=b.rules;S.set=b.set;S.ticks={};store();drawAll();$("backup").value="";$("copied").textContent="";
-    toast(`Restored. ${extra.length} trades added`,()=>{S=tidy(JSON.parse(old));store();drawAll()})};
-  addEventListener("storage",e=>{if(e.key===KEY){const n=load();if(n){S=n;drawAll()}}});
-  const look=()=>{if(expire()){fill();show()}};
-  setInterval(look,30000);document.addEventListener("visibilitychange",look);
-}
-try{start({})}catch(e){fail(e)}
-/* Where storage is blocked, the viewer can still hand back what was typed before an update. */
-try{const hot=window.claude&&window.claude.hot;if(hot){hot.snapshot(()=>({S}));
-  if(!canSave)hot.ready(d=>{if(d&&d.S&&!S.touched&&!S.log.length){S=tidy(d.S);drawAll()}})}}catch(e){}
-}
-</script>
+<script src="brain.js?v=2"></script>
+<script src="research.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
