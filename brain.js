@@ -29,14 +29,12 @@ var Brain = (function () {
     }
     return out;
   }
-  /* Same five steps as analyse_gold in the bot. Sells reuse the buy logic with prices flipped. */
-  function analyse(h1, m5, m1) {
-    var tr = trend(h1), view = { trend: tr, levels: [], sweep: null, setup: null };
-    if (tr.way === "none") return view;
-    var up = tr.way === "up", s = up ? 1 : -1;
-    var low = function (b) { return up ? b.l : -b.h; }, high = function (b) { return up ? b.h : -b.l; };
-    var pts = swings(m5, up), last = m1[m1.length - 1];
-    view.levels = pts.slice(-3).map(function (p) { return s * p.level; });
+  /* Each trigger looks for a buy when up is true. Sells reuse the same logic with prices flipped. */
+  function flip(up) { return { s: up ? 1 : -1, low: function (b) { return up ? b.l : -b.h; }, high: function (b) { return up ? b.h : -b.l; } }; }
+  /* Same steps as analyse_gold in the bot. */
+  function sweep(up, m5, m1) {
+    var f = flip(up), s = f.s, low = f.low, high = f.high, pts = swings(m5, up), last = m1[m1.length - 1];
+    var view = { levels: pts.slice(-3).map(function (p) { return s * p.level; }), seen: null, setup: null };
     for (var i = m1.length - 2; i > Math.max(0, m1.length - 2 - RULES.sweepBars); i--) {
       var bar = m1[i];
       for (var j = pts.length - 1; j >= 0; j--) {
@@ -44,26 +42,63 @@ var Brain = (function () {
         if (p.known > bar.t || !(low(bar) < p.level && p.level < s * bar.c)) continue;
         if (m5.some(function (b) { return p.formed < b.t && b.t + 300 <= bar.t && low(b) <= p.level; })) continue;
         if (m1.slice(0, i).some(function (b) { return b.t >= p.known && low(b) <= p.level; })) continue;
-        view.sweep = { t: bar.t, level: s * p.level };
+        view.seen = s * p.level;
         var early = m1.slice(i + 1, -1).some(function (b) { return s * b.c > high(bar); });
         if (s * last.c <= high(bar) || early) return view;
         var extreme = Math.min.apply(null, m1.slice(i).map(low));
-        view.setup = { id: "gold:" + bar.t, side: up ? "buy" : "sell", entry: last.c, stop: s * (extreme - 0.2 * atr(m1)),
-          level: s * p.level, extreme: s * extreme, t: last.t };
+        view.setup = { id: "gold:" + bar.t, entry: last.c, stop: s * (extreme - 0.2 * atr(m1)), level: s * p.level, t: last.t + 60 };
         return view;
       }
     }
     return view;
   }
+  /* A 5-minute candle dips to the 20 average and closes back on the trend side. */
+  function pullback(up, m5) {
+    var f = flip(up), s = f.s, c = m5.map(function (b) { return s * b.c; }), fast = ema(c, 20), slow = ema(c, 50), b = m5[m5.length - 1];
+    var view = { levels: [s * fast], seen: null, setup: null };
+    if (fast > slow && f.low(b) <= fast && s * b.c > fast && s * b.c > s * b.o)
+      view.setup = { id: "pull:" + b.t, entry: b.c, stop: s * (Math.min.apply(null, m5.slice(-3).map(f.low)) - 0.2 * atr(m5)), level: s * fast, t: b.t + 300 };
+    return view;
+  }
+  /* First 5-minute close beyond the highest or lowest price of the 20 candles before it. */
+  function breakout(up, m5) {
+    var f = flip(up), s = f.s, n = m5.length, b = m5[n - 1];
+    var top = function (end) { return Math.max.apply(null, m5.slice(end - 20, end).map(f.high)); };
+    var level = top(n - 1), view = { levels: [s * level], seen: null, setup: null };
+    if (s * b.c > level && s * m5[n - 2].c <= top(n - 2))
+      view.setup = { id: "break:" + b.t, entry: b.c, stop: b.c - s * 1.5 * atr(m5), level: s * level, t: b.t + 300 };
+    return view;
+  }
+  var TRIGGERS = { sweep: sweep, pullback: pullback, breakout: breakout };
+  var PLANS = {
+    sweep: { name: "Sweep", trigger: "sweep", trend: true, stop: 1, r: 2 },
+    pullback: { name: "Pullback", trigger: "pullback", trend: true, stop: 1, r: 2 },
+    breakout: { name: "Breakout", trigger: "breakout", trend: true, stop: 1, r: 2 }
+  };
+  /* plan: {trigger, trend: only trade with the 1-hour trend, stop: stop distance multiplier, r: reward per 1 risk} */
+  function analyse(h1, m5, m1, plan) {
+    plan = plan || PLANS.sweep;
+    var tr = trend(h1), ways = plan.trend ? (tr.way === "none" ? [] : [tr.way]) : tr.way === "down" ? ["down", "up"] : ["up", "down"];
+    var out = null;
+    for (var i = 0; i < ways.length; i++) {
+      var up = ways[i] === "up", v = TRIGGERS[plan.trigger](up, m5, m1), x = v.setup;
+      v.way = ways[i];
+      if (x) { x.side = up ? "buy" : "sell"; x.stop = x.entry - (x.entry - x.stop) * plan.stop; x.r = plan.r; }
+      if (!out || x && !out.setup || v.seen !== null && out.seen === null && !out.setup) out = v;
+    }
+    out = out || { levels: [], seen: null, setup: null, way: "none" };
+    out.trend = tr;
+    return out;
+  }
   /* A person needs longer than the bot, so a setup stays open for a few candles if its stop is untouched. */
-  function findIdea(h1, m5, m1) {
-    var now = analyse(h1, m5, m1);
-    for (var back = 0; back < RULES.ideaBars; back++) {
-      var cut = m1.length - back, view = back ? analyse(h1, m5, m1.slice(0, cut)) : now, x = view.setup;
+  function findIdea(h1, m5, m1, plan) {
+    plan = plan || PLANS.sweep;
+    var now = analyse(h1, m5, m1, plan), fast = plan.trigger === "sweep", tries = fast ? RULES.ideaBars : 2;
+    for (var back = 0; back < tries; back++) {
+      var view = !back ? now : fast ? analyse(h1, m5, m1.slice(0, -back), plan) : analyse(h1, m5.slice(0, -back), m1, plan), x = view.setup;
       if (!x) continue;
-      var buy = x.side === "buy";
-      if (m1.slice(cut).some(function (b) { return buy ? b.l <= x.stop : b.h >= x.stop; })) return now;
-      return view;
+      var hit = function (b) { return b.t >= x.t && (x.side === "buy" ? b.l <= x.stop : b.h >= x.stop); };
+      return m1.some(hit) || m5.some(hit) ? now : view;
     }
     return now;
   }
@@ -77,7 +112,7 @@ var Brain = (function () {
       if (e) return { ok: false, why: "Too close to big news: " + e.title + "." };
       if (research.bias === (s > 0 ? "down" : "up")) return { ok: false, why: "The checked news pushes gold " + research.bias + ", against this idea." };
     }
-    return { ok: true, why: "The idea follows all five steps, and nothing in the news check blocks it." };
+    return { ok: true, why: "The setup is valid, and nothing in the news check blocks it." };
   }
   /* Guard: risk rules, using the journal in place of the broker account. */
   function guard(risk, log, limits, now) {
@@ -149,7 +184,7 @@ var Brain = (function () {
     var k = Object.keys(ways);
     return k.length === 1 ? k[0] : "neutral";
   }
-  return { RULES: RULES, trend: trend, analyse: analyse, findIdea: findIdea, judge: judge, guard: guard, weekend: weekend,
+  return { RULES: RULES, PLANS: PLANS, TRIGGERS: Object.keys(TRIGGERS), trend: trend, analyse: analyse, findIdea: findIdea, judge: judge, guard: guard, weekend: weekend,
     score: score, ageDays: ageDays, sourceProblem: sourceProblem, applyChecks: applyChecks, biasOf: biasOf };
 })();
 if (typeof module !== "undefined") module.exports = Brain;

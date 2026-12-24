@@ -3,72 +3,80 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://data-api.binance.vision https://api.exchange.coinbase.com https://api.kraken.com https://api.anthropic.com; frame-src https://*.tradingview.com https://*.tradingview-widget.com; base-uri 'none'; form-action 'none'">
-<title>Gold Vault</title>
-<meta name="description" content="A gold trading checklist game: scan the market, check the rules, keep a journal. It never places trades.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://data-api.binance.vision https://api.exchange.coinbase.com https://api.kraken.com https://api.anthropic.com; frame-src https://*.tradingview.com https://*.tradingview-widget.com; base-uri 'none'; form-action 'none'">
+<title>Gold Signal</title>
+<meta name="description" content="Gold trade signals with reasons, a risk check and a journal. It never places trades.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0f2f36">
+<meta name="theme-color" content="#0c111c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Gold Vault">
+<meta name="apple-mobile-web-app-title" content="Gold Signal">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="app.css?v=2">
+<link rel="stylesheet" href="app.css?v=3">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-sweep" viewBox="0 0 24 24"><path d="M2 7h6l4 12 4-14 2 5h4M2 14h5M17 14h5"/></symbol>
+  <symbol id="i-pullback" viewBox="0 0 24 24"><path d="M2 20l7-9 5 5 8-12M16 4h6v6"/></symbol>
+  <symbol id="i-breakout" viewBox="0 0 24 24"><path d="M2 10h7M15 10h7M12 21V3M7 8l5-5 5 5"/></symbol>
+  <symbol id="i-mine" viewBox="0 0 24 24"><path d="M4 6h9M19 6h1M4 12h2M12 12h8M4 18h7M17 18h3"/><circle cx="16" cy="6" r="2.5"/><circle cx="9" cy="12" r="2.5"/><circle cx="14" cy="18" r="2.5"/></symbol>
+  <symbol id="i-signal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M6 3v18M12 3v18M18 3v18"/><path d="M4 8h4v8H4zM10 6h4v7h-4zM16 10h4v8h-4z" fill="currentColor"/></symbol>
+  <symbol id="i-trade" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 9l2 2 4-4M8 16h8"/></symbol>
+  <symbol id="i-journal" viewBox="0 0 24 24"><path d="M4 4h7l1 1 1-1h7v15h-7l-1 1-1-1H4zM12 5v15"/></symbol>
+  <symbol id="i-setup" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2"/><path d="M12 1.500v4M12 18.500v4M1.500 12h4M18.500 12h4M4.600 4.600l2.800 2.800M16.600 16.600l2.800 2.800M4.600 19.400l2.800-2.800M16.600 7.400l2.800-2.800"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><path d="M12 21V4M5 11l7-7 7 7"/></symbol>
+  <symbol id="i-news" viewBox="0 0 24 24"><path d="M12 14v8M7 22h10M8 11a5 5 0 0 1 0-7M16 4a5 5 0 0 1 0 7M4.500 14a10 10 0 0 1 0-13M19.500 1a10 10 0 0 1 0 13"/><circle cx="12" cy="7.500" r="1.500"/></symbol>
+  <symbol id="i-risk" viewBox="0 0 24 24"><path d="M12 2l8 3v7c0 5-4 8-8 10-4-2-8-5-8-10V5z"/></symbol>
+</svg>
+
 <header id="hud">
-  <div class="lvl"><b id="level">1</b></div>
+  <div class="lvl" id="level">1</div>
   <div class="xp"><span id="xpText"></span><i><em id="xpBar"></em></i></div>
-  <div class="streak"><b id="streak">0</b><span>streak</span></div>
+  <button id="gear" data-t="setup" aria-label="Setup"><svg><use href="#i-setup"/></svg></button>
 </header>
-<div id="verdict" role="status" aria-live="polite"><strong id="word">NO TRADE</strong><p id="why">Loading. If this stays, your browser is blocking the page.</p></div>
 <p id="warn" hidden>This browser is not saving. Copy a backup before you close.</p>
 
 <main>
-<div class="tab" id="tab-vault">
-  <svg id="vault" viewBox="0 0 360 210" role="img" aria-label="Vault with one light for each rule"></svg>
+<div class="tab" id="tab-signal">
+  <div id="plans" role="group" aria-label="Trading strategy"></div>
+  <p id="planText"></p>
+  <details id="mineBox" hidden><summary>Change my strategy</summary>
+    <label class="f">Name<input id="mName" maxlength="14" autocomplete="off"></label>
+    <label class="f">When to enter<select id="mTrigger"><option value="sweep">Sweep: a high or low gets swept</option><option value="pullback">Pullback: a dip to the average</option><option value="breakout">Breakout: a new high or low</option></select></label>
+    <label class="f">Direction<select id="mTrend"><option value="1">Only with the 1-hour trend</option><option value="0">Both ways</option></select></label>
+    <label class="f">Stop<select id="mStop"><option value="1">Normal</option><option value="1.5">Wider</option><option value="2">Widest</option></select></label>
+    <label class="f">Target<select id="mR"><option value="1.5">1.5x the risk</option><option value="2">2x the risk</option><option value="3">3x the risk</option></select></label>
+  </details>
 
-  <section id="market">
-    <h2>Market scan</h2>
-    <p id="idea" class="idea" aria-live="polite">Tap Scan to look at gold.</p>
-    <div id="levels" hidden>
-      <div class="three"><div><span>Entry</span><b id="iEntry"></b></div><div><span>Stop</span><b id="iStop"></b></div><div><span>Target</span><b id="iTarget"></b></div></div>
-      <h3>Why this trade</h3><ul id="whyList"></ul>
-      <label class="f" for="mt5">Gold price in your MT5 right now<input id="mt5" inputmode="decimal" autocomplete="off"></label>
-      <p class="hint">The scan uses a digital gold price that can be a few dollars off your broker. This lines the numbers up.</p>
-      <button id="use" class="gold" disabled>Load this idea</button>
+  <div id="ship">
+    <div class="hull">
+      <div id="screen" role="status" aria-live="polite"><strong id="sig">WAIT</strong><p id="idea">Loading. If this stays, your browser is blocking the page.</p></div>
+      <div id="rooms"></div>
     </div>
-    <button id="scan">Scan now</button>
-    <p id="feed" class="hint"></p>
+    <div class="engines" aria-hidden="true"><i></i><i></i></div>
+  </div>
+
+  <section id="levels" hidden>
+    <div class="three"><div><span>Entry</span><b id="iEntry"></b></div><div><span>Stop</span><b id="iStop"></b></div><div><span>Target</span><b id="iTarget"></b></div></div>
+    <label class="f" for="mt5">Gold price in your MT5 right now<input id="mt5" inputmode="decimal" autocomplete="off"></label>
+    <button id="use" class="gold" disabled>Use this signal</button>
+    <p class="hint">Your broker's price is a little different. This lines the numbers up.</p>
+    <h2>Why</h2><ul id="whyList"></ul>
   </section>
 
-  <section>
-    <h2>Your team</h2>
-    <div id="team"></div>
-    <button id="ask">Ask the researcher</button>
-    <p id="askNote" class="hint"></p>
-    <label class="rule small"><input type="checkbox" id="selfNews"><span><b>I checked the news myself</b><small>Lasts one hour. <a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener noreferrer">Open the news calendar</a></small></span></label>
-  </section>
-
-  <section>
-    <h2>Unlock the vault</h2>
-    <div id="rules"></div>
-  </section>
-
-  <section>
-    <h2>Risk</h2>
-    <div class="grid">
-      <label class="f">Entry price<input id="entry" inputmode="decimal" autocomplete="off"></label>
-      <label class="f">Stop loss<input id="stop" inputmode="decimal" autocomplete="off"></label>
-      <label class="f">Target<input id="target" inputmode="decimal" autocomplete="off"></label>
-      <label class="f">Lot size<input id="lot" inputmode="decimal" autocomplete="off"></label>
+  <section id="detail">
+    <h2 id="dTitle"></h2>
+    <ul id="dList"></ul>
+    <div id="newsBox" hidden>
+      <label class="rule"><input type="checkbox" id="selfNews"><span><b>No big news soon</b><small>I looked at the calendar. Lasts one hour.</small></span></label>
+      <a class="btn" href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener noreferrer">Open news calendar</a>
+      <button id="ask">Ask the researcher</button>
+      <p id="askNote" class="hint"></p>
     </div>
-    <div class="out"><div><span>Possible loss</span><b id="loss" class="loss">–</b></div><div><span>Possible profit</span><b id="gain" class="gain">–</b></div></div>
-    <p id="calcNote"></p>
-    <button id="save" class="gold" disabled>Save to journal</button>
-    <button id="fresh">New setup</button>
-    <p class="hint">Ticks and prices clear after one hour.</p>
   </section>
+  <button id="scan">Scan now</button>
+  <p id="feed" class="hint"></p>
 </div>
 
 <div class="tab" id="tab-chart" hidden>
@@ -76,14 +84,38 @@
     <h2>TradingView gold chart</h2>
     <div class="pair" id="frames"><button data-i="1">1 min</button><button data-i="5">5 min</button><button data-i="60">1 hour</button></div>
     <div id="tv"></div>
-    <p class="hint">Not showing? <a href="https://www.tradingview.com/chart/?symbol=OANDA%3AXAUUSD" target="_blank" rel="noopener noreferrer">Open it on TradingView</a>. TradingView doesn't let other apps read its chart, so the scan uses its own price feed.</p>
+    <p class="hint">Not showing? <a href="https://www.tradingview.com/chart/?symbol=OANDA%3AXAUUSD" target="_blank" rel="noopener noreferrer">Open it on TradingView</a>. Signals use a separate gold price, because TradingView doesn't share its chart data.</p>
   </section>
+</div>
+
+<div class="tab" id="tab-trade" hidden>
+  <div id="verdict" role="status" aria-live="polite"><strong id="word">NO TRADE</strong><p id="why"></p></div>
+  <section>
+    <h2>Prices</h2>
+    <p id="from" class="hint"></p>
+    <div class="grid">
+      <label class="f">Entry price<input id="entry" inputmode="decimal" autocomplete="off"></label>
+      <label class="f">Stop loss<input id="stop" inputmode="decimal" autocomplete="off"></label>
+      <label class="f">Target<input id="target" inputmode="decimal" autocomplete="off"></label>
+      <label class="f">Lot size<input id="lot" inputmode="decimal" autocomplete="off"></label>
+    </div>
+    <div class="out"><div><span>Possible loss</span><b id="loss" class="loss">–</b></div><div><span>Possible profit</span><b id="gain" class="gain">–</b></div></div>
+    <p id="calcNote" class="hint"></p>
+  </section>
+  <section>
+    <h2>Checks</h2>
+    <div id="rules"></div>
+    <button id="editRules">Add or change checks</button>
+  </section>
+  <button id="save" class="gold" disabled>Save to journal</button>
+  <button id="fresh">Clear</button>
+  <p class="hint">This clears by itself after one hour.</p>
 </div>
 
 <div class="tab" id="tab-journal" hidden>
   <section>
     <h2>Journal</h2>
-    <div class="three stats"><div><span>Closed trades</span><b id="sCount"></b></div><div><span>Won</span><b id="sWon"></b></div><div><span>Result</span><b id="sNet"></b></div></div>
+    <div class="three"><div><span>Closed trades</span><b id="sCount"></b></div><div><span>Won</span><b id="sWon"></b></div><div><span>Result</span><b id="sNet"></b></div></div>
     <div id="list"></div>
   </section>
   <section>
@@ -98,39 +130,41 @@
 
 <div class="tab" id="tab-setup" hidden>
   <section>
-    <h2>Account</h2>
+    <h2>Limits</h2>
     <div class="grid">
-      <label class="f">Currency<input id="cur" maxlength="3" autocomplete="off" autocapitalize="characters"></label>
-      <label class="f" id="rateBox"><span id="rateLabel"></span><input id="rate" inputmode="decimal" autocomplete="off"></label>
       <label class="f">Most to lose on one trade<input id="maxLoss" inputmode="decimal" autocomplete="off"></label>
       <label class="f">Most to lose in one day<input id="maxDay" inputmode="decimal" autocomplete="off"></label>
+      <label class="f">Currency<input id="cur" maxlength="3" autocomplete="off" autocapitalize="characters"></label>
+      <label class="f" id="rateBox"><span id="rateLabel"></span><input id="rate" inputmode="decimal" autocomplete="off"></label>
       <label class="f">Ounces in 1 lot<input id="size" inputmode="decimal" autocomplete="off"></label>
       <label class="f">Least reward per 1 risk<input id="minR" inputmode="decimal" autocomplete="off"></label>
     </div>
   </section>
-  <section>
-    <h2>Your rules</h2>
+  <section id="ruleBox">
+    <h2>My checks</h2>
+    <p class="hint">Checks you add here must be ticked on every trade.</p>
     <div id="ruleEdit"></div>
-    <form id="addForm" class="edit"><input id="newRule" maxlength="120" placeholder="Your new rule" aria-label="New rule"><button>Add</button></form>
+    <form id="addForm" class="edit"><input id="newRule" maxlength="120" placeholder="Your new check" aria-label="New check"><button>Add</button></form>
   </section>
   <section>
-    <h2>Researcher key</h2>
-    <p>The researcher uses Claude, which needs a paid key from <a href="https://platform.claude.com" target="_blank" rel="noopener noreferrer">platform.claude.com</a>. You pay Claude each time you tap Ask. Set a low spending limit there.</p>
+    <h2>Ship colour</h2>
+    <div class="pair" id="looks"><button data-l="red">Red</button><button data-l="blue">Blue</button><button data-l="gold">Gold</button></div>
+  </section>
+  <section>
+    <h2>Researcher (optional)</h2>
+    <p class="hint">Reads the news and explains it. It needs a paid key from <a href="https://platform.claude.com" target="_blank" rel="noopener noreferrer">platform.claude.com</a>, and each use costs money. Set a low spending limit there.</p>
     <label class="f">Claude key<input id="key" type="password" autocomplete="off" spellcheck="false"></label>
     <div class="pair"><button id="keySave">Save key</button><button id="keyDrop">Remove key</button></div>
     <p id="keyNote" class="hint"></p>
   </section>
-  <section>
-    <h2>How XP works</h2>
-    <p>You earn XP for following your rules, walking away from bad setups and writing notes. You never earn XP for winning or for trading more. Only three entries a day count.</p>
-  </section>
+  <p class="hint">You earn XP for passing your checks, skipping bad trades and writing notes. Never for winning or trading more.</p>
 </div>
 </main>
 
-<nav id="nav"><button data-t="vault">Vault</button><button data-t="chart">Chart</button><button data-t="journal">Journal</button><button data-t="setup">Setup</button></nav>
+<nav id="nav"><button data-t="signal"><svg><use href="#i-signal"/></svg>Signal</button><button data-t="chart"><svg><use href="#i-chart"/></svg>Chart</button><button data-t="trade"><svg><use href="#i-trade"/></svg>My trade</button><button data-t="journal"><svg><use href="#i-journal"/></svg>Journal</button></nav>
 <div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
-<script src="brain.js?v=2"></script>
-<script src="research.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="brain.js?v=3"></script>
+<script src="research.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
